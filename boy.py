@@ -34,32 +34,15 @@ class Run:
             self.boy.image.clip_draw(self.boy.frame * 100, 100, 100, 100, self.boy.x, self.boy.y)
         else: # face_dir == -1: # left
             self.boy.image.clip_draw(self.boy.frame * 100, 0, 100, 100, self.boy.x, self.boy.y)
-class Sleep:
-    def __init__(self, boy):
-        self.boy = boy
-    def enter(self, e):
-        self.boy.dir = 0
-    def exit(self, e):
-        pass
-    def do(self):
-        self.boy.frame = (self.boy.frame + 1) % 8
-    def draw(self):
-        if self.boy.face_dir == 1: # right
-            self.boy.image.clip_composite_draw(self.boy.frame * 100, 300, 100, 100, 3.141592/2, '', self.boy.x-25, self.boy.y-25, 100, 100)
-        else: # face_dir == -1: # left
-            self.boy.image.clip_composite_draw(self.boy.frame * 100, 200, 100, 100, 3.141592/2, '', self.boy.x+25, self.boy.y-25, 100, 100)
 class Idle:
     def __init__(self, boy):
         self.boy = boy
     def enter(self, e):
         self.boy.dir = 0
-        self.boy.wait_start_time = get_time()
     def exit(self, e):
         pass
     def do(self):
         self.boy.frame = (self.boy.frame + 1) % 8
-        if get_time() - self.boy.wait_start_time > 10.0:
-            self.boy.state_machine.handle_state_event(('TIMEOUT', None))
     def draw(self):
         if self.boy.face_dir == 1: # right
             self.boy.image.clip_draw(self.boy.frame * 100, 300, 100, 100, self.boy.x, self.boy.y)
@@ -73,13 +56,11 @@ class Boy:
         self.dir = 0
         self.image = load_image('animation_sheet.png')
         self.IDLE = Idle(self)
-        self.SLEEP = Sleep(self)
         self.RUN = Run(self)
         self.state_machine = StateMachine(
-            self.SLEEP, # 시작 상태
+            self.IDLE, # 시작 상태
             {
-                self.SLEEP: {space_down: self.IDLE},
-                self.IDLE: {right_down: self.RUN, right_up: self.RUN, left_down: self.RUN, left_up: self.RUN, time_out: self.SLEEP},
+                self.IDLE: {right_down: self.RUN, right_up: self.RUN, left_down: self.RUN, left_up: self.RUN},
                 self.RUN: {right_down: self.IDLE, right_up: self.IDLE, left_down: self.IDLE, left_up: self.IDLE}
             }
         )
