@@ -14,6 +14,22 @@ def left_down(e):
     return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_LEFT
 def left_up(e):
     return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_LEFT
+class AutoRun:
+    def __init__(self, boy):
+        def __init__(self, boy):
+            self.boy = boy
+        def enter(self, e):
+            pass
+        def exit(self, e):
+            pass
+        def do(self):
+            self.boy.frame = (self.boy.frame + 1) % 8
+            # 좌우 이동
+        def draw(self):
+            if self.boy.face_dir == 1:  # right
+                self.boy.image.clip_draw(self.boy.frame * 100, 100, 150, 100, self.boy.x, self.boy.y)
+            else:  # face_dir == -1: # left
+                self.boy.image.clip_draw(self.boy.frame * 100, 0, 150, 100, self.boy.x, self.boy.y)
 class Run:
     def __init__(self, boy):
         self.boy = boy
@@ -57,11 +73,13 @@ class Boy:
         self.image = load_image('animation_sheet.png')
         self.IDLE = Idle(self)
         self.RUN = Run(self)
+        self.AUTORUN = AutoRun(self)
         self.state_machine = StateMachine(
             self.IDLE, # 시작 상태
             {
                 self.IDLE: {right_down: self.RUN, right_up: self.RUN, left_down: self.RUN, left_up: self.RUN},
-                self.RUN: {right_down: self.IDLE, right_up: self.IDLE, left_down: self.IDLE, left_up: self.IDLE}
+                self.RUN: {right_down: self.IDLE, right_up: self.IDLE, left_down: self.IDLE, left_up: self.IDLE},
+                self.AUTORUN: {}
             }
         )
     def update(self):
