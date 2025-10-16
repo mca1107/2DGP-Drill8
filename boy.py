@@ -1,11 +1,11 @@
 from pico2d import load_image, get_time
-from sdl2 import SDL_KEYDOWN, SDLK_SPACE, SDLK_RIGHT, SDL_KEYUP, SDLK_LEFT
+from sdl2 import SDL_KEYDOWN, SDLK_SPACE, SDLK_RIGHT, SDL_KEYUP, SDLK_LEFT, SDLK_a
 from state_machine import StateMachine
 # 이벤트 체크 함수
-def space_down(e):
-    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_SPACE
 def time_out(e):
     return e[0] == 'TIMEOUT'
+def a_down(e):
+    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_a
 def right_down(e):
     return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_RIGHT
 def right_up(e):
@@ -19,12 +19,16 @@ class AutoRun:
         def __init__(self, boy):
             self.boy = boy
         def enter(self, e):
-            pass
+            # 현재 보는 방향에 따른 dir, face_dir 설정
+            self.boy.auto_run_start_time = get_time()
         def exit(self, e):
             pass
         def do(self):
             self.boy.frame = (self.boy.frame + 1) % 8
-            # 좌우 이동
+            self.boy.x += self.boy.dir * 10
+            # 캔버스 가장자리에 도착하면 방향을 바꿈
+            if get_time() - self.boy.auto_run_start_time > 5.0:
+                self.boy.state_machine.handle_state_event(('TIMEOUT', None))
         def draw(self):
             if self.boy.face_dir == 1:  # right
                 self.boy.image.clip_draw(self.boy.frame * 100, 100, 150, 100, self.boy.x, self.boy.y)
