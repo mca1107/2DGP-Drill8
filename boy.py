@@ -19,14 +19,19 @@ class AutoRun:
         def __init__(self, boy):
             self.boy = boy
         def enter(self, e):
-            # 현재 보는 방향에 따른 dir, face_dir 설정
+            if self.boy.face_dir == 1:
+                self.boy.dir = 1
+            else:
+                self.boy.dir = -1
             self.boy.auto_run_start_time = get_time()
         def exit(self, e):
             pass
         def do(self):
             self.boy.frame = (self.boy.frame + 1) % 8
             self.boy.x += self.boy.dir * 10
-            # 캔버스 가장자리에 도착하면 방향을 바꿈
+            if self.boy.x < 25 or self.boy.x >775:
+                self.boy.dir *= -1
+                self.boy.face_dir *= -1
             if get_time() - self.boy.auto_run_start_time > 5.0:
                 self.boy.state_machine.handle_state_event(('TIMEOUT', None))
         def draw(self):
